@@ -4,6 +4,12 @@ import { CreateTicketView } from "./components/CreateTicketView";
 import { DashboardView } from "./components/DashboardView";
 import { Sidebar } from "./components/Sidebar";
 import { TicketsView } from "./components/TicketsView";
+import {
+  createNewTicket,
+  deleteTicketById,
+  loadAllTickets,
+  updateTicketStatusById,
+} from "./services/ticketStore";
 import type {
   ActivePage,
   DashboardCounts,
@@ -50,17 +56,11 @@ export default function App() {
 
   const fetchTickets = useCallback(async () => {
     try {
-      const response = await fetch("/api/tickets");
-      if (!response.ok) {
-        throw new Error("Could not load tickets.");
-      }
-      const data = await response.json();
-      setTickets(Array.isArray(data.tickets) ? data.tickets : []);
-      if (data.counts) {
-        setCounts(data.counts);
-      }
+      const data = await loadAllTickets();
+      setTickets(data.tickets);
+      setCounts(data.counts);
     } catch {
-      showFlash("error", "Unable to load tickets from tickets.json.");
+      showFlash("error", "Unable to load tickets.");
     } finally {
       setLoading(false);
     }
@@ -86,76 +86,44 @@ export default function App() {
     category: TicketCategory;
     priority: TicketPriority;
   }): Promise<boolean> => {
-    try {
-      const response = await fetch("/api/tickets", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        showFlash("error", data.error || "Failed to create ticket.");
-        return false;
-      }
-
-      setTickets((prev) => [data.ticket, ...prev]);
-      if (data.counts) {
-        setCounts(data.counts);
-      }
-      setSearchQuery("");
-      setActivePage("tickets");
-      showFlash("success", `Ticket ${data.ticket.id} created successfully.`);
-      return true;
-    } catch {
-      showFlash("error", "Network error while creating ticket.");
+    const result = await createNewTicket(payload);
+    if (!result.ok) {
+      showFlash("error", result.error);
       return false;
     }
+
+    setTickets((prev) => [result.ticket, ...prev]);
+    setCounts(result.counts);
+    setSearchQuery("");
+    setActivePage("tickets");
+    showFlash("success", `Ticket ${result.ticket.id} created successfully.`);
+    return true;
   };
 
   const handleUpdateStatus = async (ticketId: string, status: TicketStatus) => {
-    try {
-      const response = await fetch(`/api/tickets/${encodeURIComponent(ticketId)}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        showFlash("error", data.error || "Failed to update ticket status.");
-        return;
-      }
-
-      setTickets((prev) =>
-        prev.map((ticket) => (ticket.id === ticketId ? data.ticket : ticket))
-      );
-      if (data.counts) {
-        setCounts(data.counts);
-      }
-      showFlash("success", `Status for ${ticketId} updated to ${status}.`);
-    } catch {
-      showFlash("error", "Network error while updating ticket status.");
+    const result = await updateTicketStatusById(ticketId, status);
+    if (!result.ok) {
+      showFlash("error", result.error);
+      return;
     }
+
+    setTickets((prev) =>
+      prev.map((ticket) => (ticket.id === ticketId ? result.ticket : ticket))
+    );
+    setCounts(result.counts);
+    showFlash("success", `Status for ${ticketId} updated to ${status}.`);
   };
 
   const handleDeleteTicket = async (ticketId: string) => {
-    try {
-      const response = await fetch(`/api/tickets/${encodeURIComponent(ticketId)}`, {
-        method: "DELETE",
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        showFlash("error", data.error || "Failed to delete ticket.");
-        return;
-      }
-
-      setTickets((prev) => prev.filter((ticket) => ticket.id !== ticketId));
-      if (data.counts) {
-        setCounts(data.counts);
-      }
-      showFlash("success", `Ticket ${ticketId} has been deleted.`);
-    } catch {
-      showFlash("error", "Network error while deleting ticket.");
+    const result = await deleteTicketById(ticketId);
+    if (!result.ok) {
+      showFlash("error", result.error);
+      return;
     }
+
+    setTickets((prev) => prev.filter((ticket) => ticket.id !== ticketId));
+    setCounts(result.counts);
+    showFlash("success", `Ticket ${ticketId} has been deleted.`);
   };
 
   return (
