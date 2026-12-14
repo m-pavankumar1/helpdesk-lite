@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+  <!-- Summary Cards -->
+  <section class="row g-3 mb-4" aria-label="Ticket summary">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="summary-card">
+        <div class="summary-label">Total Tickets</div>
+        <div class="summary-value text-slate-900">{{ counts.total }}</div>
+        <div class="summary-subtext">All recorded IT requests</div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="summary-card">
+        <div class="summary-label">Open Tickets</div>
+        <div class="summary-value text-status-open">{{ counts.open }}</div>
+        <div class="summary-subtext">Waiting for support action</div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="summary-card">
+        <div class="summary-label">In Progress</div>
+        <div class="summary-value text-status-progress">{{ counts.in_progress }}</div>
+        <div class="summary-subtext">Currently being investigated</div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="summary-card">
+        <div class="summary-label">Resolved</div>
+        <div class="summary-value text-status-resolved">{{ counts.resolved }}</div>
+        <div class="summary-subtext">Completed support issues</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Tickets Overview -->
+  <section class="surface-panel">
+    <div class="panel-header d-flex justify-content-between align-items-center">
+      <div>
+        <h2 class="panel-title mb-0">Recent Tickets</h2>
+        <p class="panel-subtitle mb-0">Latest support issues submitted by employees</p>
+      </div>
+      <a href="{{ url_for('view_tickets') }}" class="btn btn-outline-primary btn-sm">
+        View All Tickets
+      </a>
+    </div>
+
+    {% if recent_tickets %}
+      <div class="table-responsive">
+        <table class="table ticket-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th class="text-end">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in recent_tickets %}
+              <tr>
+                <td class="mono-cell fw-semibold">{{ ticket.id }}</td>
+                <td>
+                  <div class="fw-medium text-dark">{{ ticket.title }}</div>
+                </td>
+                <td class="text-secondary">{{ ticket.category }}</td>
+                <td>
+                  <span class="priority-text priority-{{ ticket.priority | lower }}">
+                    {{ ticket.priority }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-text status-{{ ticket.status | lower | replace(' ', '-') }}">
+                    {{ ticket.status }}
+                  </span>
+                </td>
+                <td class="mono-cell text-end text-secondary">{{ ticket.created_at }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p class="empty-state-title">No support tickets yet</p>
+        <p class="empty-state-text">
+          Submit your first IT support ticket to see summary metrics and recent activity here.
+        </p>
+        <a href="{{ url_for('create_ticket') }}" class="btn btn-primary">Create First Ticket</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

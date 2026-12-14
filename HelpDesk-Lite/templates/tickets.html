@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}View Tickets{% endblock %}
+{% block page_heading %}View Tickets{% endblock %}
+
+{% block content %}
+  <section class="surface-panel">
+    <div class="panel-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <h2 class="panel-title mb-0">Support Tickets</h2>
+        <p class="panel-subtitle mb-0">
+          Showing <span class="mono-cell fw-semibold">{{ tickets | length }}</span> of
+          <span class="mono-cell fw-semibold">{{ total_tickets }}</span> tickets
+        </p>
+      </div>
+
+      <!-- Search by Ticket Title or Ticket ID -->
+      <form
+        action="{{ url_for('view_tickets') }}"
+        method="GET"
+        class="search-form d-flex gap-2"
+        role="search"
+      >
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0 text-secondary">
+            <i class="bi bi-search"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control border-start-0"
+            id="ticketSearchInput"
+            name="search"
+            value="{{ search_query }}"
+            placeholder="Search by Ticket ID or title..."
+            aria-label="Search tickets by title or ticket ID"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary text-nowrap">Search</button>
+        {% if search_query %}
+          <a href="{{ url_for('view_tickets') }}" class="btn btn-outline-secondary text-nowrap">
+            Clear
+          </a>
+        {% endif %}
+      </form>
+    </div>
+
+    {% if tickets %}
+      <div class="table-responsive">
+        <table class="table ticket-table align-middle mb-0" id="ticketsTable">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Title &amp; Issue</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in tickets %}
+              <tr>
+                <td class="mono-cell fw-semibold text-nowrap">{{ ticket.id }}</td>
+                <td class="title-cell">
+                  <div class="fw-semibold text-dark">{{ ticket.title }}</div>
+                  <div class="ticket-description text-secondary">{{ ticket.description }}</div>
+                </td>
+                <td class="text-secondary text-nowrap">{{ ticket.category }}</td>
+                <td class="text-nowrap">
+                  <span class="priority-text priority-{{ ticket.priority | lower }}">
+                    {{ ticket.priority }}
+                  </span>
+                </td>
+                <td class="text-nowrap">
+                  <form
+                    action="{{ url_for('update_status', ticket_id=ticket.id) }}"
+                    method="POST"
+                    class="status-form d-flex align-items-center gap-2"
+                  >
+                    {% if search_query %}
+                      <input type="hidden" name="search" value="{{ search_query }}" />
+                    {% endif %}
+                    <select
+                      name="status"
+                      class="form-select form-select-sm status-select status-{{ ticket.status | lower | replace(' ', '-') }}"
+                      aria-label="Update status for {{ ticket.id }}"
+                      onchange="this.form.submit()"
+                    >
+                      {% for status in statuses %}
+                        <option value="{{ status }}" {% if ticket.status == status %}selected{% endif %}>
+                          {{ status }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </form>
+                </td>
+                <td class="mono-cell text-secondary text-nowrap">{{ ticket.created_at }}</td>
+                <td class="text-end text-nowrap">
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm delete-ticket-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteTicketModal"
+                    data-ticket-id="{{ ticket.id }}"
+                    data-ticket-title="{{ ticket.title }}"
+                    data-delete-url="{{ url_for('delete_ticket', ticket_id=ticket.id) }}"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        {% if search_query %}
+          <p class="empty-state-title">No matching tickets found</p>
+          <p class="empty-state-text">
+            No tickets matched "{{ search_query }}". Try another Ticket ID or title.
+          </p>
+          <a href="{{ url_for('view_tickets') }}" class="btn btn-outline-primary">Reset Search</a>
+        {% else %}
+          <p class="empty-state-title">No tickets available</p>
+          <p class="empty-state-text">
+            There are currently no IT support tickets stored in tickets.json.
+          </p>
+          <a href="{{ url_for('create_ticket') }}" class="btn btn-primary">Create First Ticket</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Delete Confirmation Modal -->
+  <div
+    class="modal fade"
+    id="deleteTicketModal"
+    tabindex="-1"
+    aria-labelledby="deleteTicketModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteTicketModalLabel">Delete Support Ticket</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">Are you sure you want to permanently delete this ticket?</p>
+          <div class="delete-preview">
+            <div class="mono-cell fw-semibold text-primary" id="modalTicketId"></div>
+            <div class="fw-medium text-dark" id="modalTicketTitle"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            Cancel
+          </button>
+          <form id="deleteTicketForm" method="POST">
+            {% if search_query %}
+              <input type="hidden" name="search" value="{{ search_query }}" />
+            {% endif %}
+            <button type="submit" class="btn btn-danger">Delete Ticket</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

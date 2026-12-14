@@ -1,0 +1,38 @@
+[
+  {
+    "id": "TKT-1001",
+    "title": "Office Wi-Fi disconnects on 3rd floor",
+    "description": "Laptops near conference room B lose Wi-Fi connectivity every 15 minutes and require manual reconnection.",
+    "category": "Network",
+    "priority": "High",
+    "status": "Open",
+    "created_at": "2026-12-12 09:15"
+  },
+  {
+    "id": "TKT-1002",
+    "title": "Unable to install VS Code Python extension",
+    "description": "Extension marketplace returns a certificate timeout error when installing the Python extension on a new workstation.",
+    "category": "Software",
+    "priority": "Medium",
+    "status": "In Progress",
+    "created_at": "2026-12-13 11:40"
+  },
+  {
+    "id": "TKT-1003",
+    "title": "External monitor flickers via USB-C dock",
+    "description": "Secondary 24-inch display intermittently goes black for two seconds when connected through the desk docking station.",
+    "category": "Hardware",
+    "priority": "Medium",
+    "status": "Open",
+    "created_at": "2026-12-13 15:22"
+  },
+  {
+    "id": "TKT-1004",
+    "title": "Request access to shared finance folder",
+    "description": "New team member needs read-only access to the Q4 shared network drive folder.",
+    "category": "Other",
+    "priority": "Low",
+    "status": "Resolved",
+    "created_at": "2026-12-14 08:50"
+  }
+]

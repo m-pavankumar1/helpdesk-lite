@@ -1,0 +1,6 @@
+{
+  "name": "HelpDesk Lite",
+  "description": "IT Support Ticket Manager for creating, tracking, searching, updating, and managing support tickets stored in JSON.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
